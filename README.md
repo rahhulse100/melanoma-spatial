@@ -41,7 +41,11 @@ section; the table for an analysis is the concatenation of those files.
 | Cross-variant pooling with duplicate detection | `pool.py` | - | `out/pooled_table.csv` |
 
 `sectionio.py` holds the position-file reader and the hexagonal-grid check that
-excludes Visium HD sections. `fig1_fig3.py` draws figures from the tables.
+excludes Visium HD sections. `src/figures/` draws every figure from the tables
+alone; see the README there for which script makes which figure.
+`src/build_pdf.py` turns the manuscript markdown and the figures into three
+documents: the manuscript, a figure supplement, and a combined paper with each
+figure placed at its first citation.
 
 ## Reproducing
 
@@ -58,6 +62,8 @@ sbatch --array=0-30   src/run_maskcal.sbatch
 sbatch --array=0-30   src/run_corr.sbatch
 sbatch --array=0-1    src/run_sim.sbatch
 python3 src/pool.py --indir out --out out/pooled_table.csv
+for f in src/figures/figure*.py; do python3 "$f"; done
+python3 src/build_pdf.py
 ```
 
 The manifest holds 31 sections on lines 2 to 32, so every per-section array is
