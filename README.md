@@ -1,0 +1,113 @@
+# Spatial association testing in melanoma Visium sections
+
+Code for *Calibrated inference for spot-level tumour-to-immune spatial
+association in melanoma*. The repository contains the analysis pipeline, the
+lattice simulations behind the calibration and power figures, and the scripts
+that regenerate every number and figure in the manuscript.
+
+The question the pipeline answers is how reliably a spot-level correlation
+between a tumour cell-state score and a neighbourhood immune score can be
+tested, given that expression in tissue is spatially smooth and spots are
+therefore not independent. The answer is supplied as a calibrated null, a
+closed-form effective sample size, and a per-section minimum detectable effect.
+
+## Layout
+
+```
+src/            analysis scripts, one per step; each writes one result row per section
+manifests/      the 31 candidate sections with their GEO URLs, patient and tissue site
+out/            per-section outputs and the concatenated tables (created by the jobs)
+figures/        figures, generated from the tables alone
+```
+
+## Pipeline
+
+Each step is a Slurm array job over sections. A step writes one CSV per
+section; the table for an analysis is the concatenation of those files.
+
+| Step | Script | Job | Output |
+|---|---|---|---|
+| Fetch matrices and positions from GEO | `fetch.py` | - | `data/<section>/` |
+| Scoring, Moran's *I*, torus-shift null, permutation comparator | `pipeline.py` | `run_array.sbatch` | `out/main/` |
+| Analysis variants (state definition, rings, selection quantile) | `pipeline2.py` | `run_grid.sbatch` | `out/variants/` |
+| Expression-matched nulls | `asym.py` | `run_asym.sbatch` | `out/asym/` |
+| Depth residualisation | `depth.py` | `run_depth.sbatch` | `out/depth/` |
+| Purity adjustment by partial correlation | `purity.py` | `run_purity.sbatch` | `out/purity/` |
+| Physical-distance neighbourhoods | `radius.py` | `run_radius.sbatch` | `out/radius/` |
+| Stromal and keratinocyte positive controls | `control2.py` | `run_control2.sbatch` | `out/control/` |
+| Null calibration and power on real masks | `maskcal.py` | `run_maskcal.sbatch` | `out/maskcal/` |
+| Compartment-resolved spatial correlogram | `correlogram.py` | `run_corr.sbatch` | `out/correlogram/` |
+| Lattice simulations | `simulate.py` | `run_sim.sbatch` | `out/simulation/` |
+| Cross-variant pooling with duplicate detection | `pool.py` | - | `out/pooled_table.csv` |
+
+`sectionio.py` holds the position-file reader and the hexagonal-grid check that
+excludes Visium HD sections. `fig1_fig3.py` draws figures from the tables.
+
+## Reproducing
+
+```bash
+python3 src/fetch.py --manifest manifests/manifest.tsv --outdir data
+sbatch --array=0-30   src/run_array.sbatch
+sbatch --array=0-123  src/run_grid.sbatch      # variant x section
+sbatch --array=0-30   src/run_asym.sbatch
+sbatch --array=0-30   src/run_depth.sbatch
+sbatch --array=0-30   src/run_purity.sbatch
+sbatch --array=0-30   src/run_radius.sbatch
+sbatch --array=0-30   src/run_control2.sbatch
+sbatch --array=0-30   src/run_maskcal.sbatch
+sbatch --array=0-30   src/run_corr.sbatch
+sbatch --array=0-1    src/run_sim.sbatch
+python3 src/pool.py --indir out --out out/pooled_table.csv
+```
+
+The manifest holds 31 sections on lines 2 to 32, so every per-section array is
+`0-30`. Two of the 31 are Visium HD and fail the grid check by design, leaving
+29 analysable sections; their failure is recorded per section rather than
+aborting the array. The variant array is indexed as variant x section, so it
+needs `0-123` rather than `0-30`.
+
+## Notes on the statistics
+
+**The torus shift respects the lattice parity.** On a standard Visium array the
+sum of array row and array column has constant parity, so a translation maps
+the lattice onto itself only when the two offsets sum to an even number.
+Offsets are drawn subject to that constraint. A generator that forces one
+offset even and draws the other freely yields an inadmissible shift about half
+the time, and samples only one of the two translation families; the published
+results were regenerated after correcting this.
+
+**The neighbourhood is the first and second rings together**, eighteen spots.
+`hex_neighbours(ring=2)` returns the union of rings 1 and 2, so concatenating
+it with ring 1 would weight the first ring twice; the neighbourhood mean
+deduplicates. `hex_neighbours` branches only on ring 1 and cannot return a
+third ring. `correlogram.py` builds true disjoint rings by breadth-first search
+on the hex adjacency graph, giving 6k offsets at ring k.
+
+**Two naive comparators are reported.** `pipeline.py` computes both a genuine
+label-permutation p-value and the asymptotic Spearman p-value, which is the
+large-sample limit of that permutation distribution. Both make the
+independence assumption the torus shift is designed to avoid.
+
+**p-values use (count + 1) / (ndraw + 1)** throughout, and rejection is at a
+strict `p < 0.05`. With 99 draws the attainable levels are multiples of 0.01,
+so the realised level is 0.04 rather than 0.05.
+
+**The null is evaluated on the overlap.** A shifted field is compared with the
+unshifted one only where the two overlap, so each null draw uses a subset of
+the spots contributing to the observed statistic. This widens the null and
+makes the test conservative by an amount set by the mask geometry.
+
+**Random-effects pooling is weighted by the torus-null dispersion**, which under
+the null coincides with the standard error of a correlation but is not the
+sampling variance of the observed estimate.
+
+## Requirements
+
+Python 3.11 with scanpy 1.9.8, anndata, numpy, pandas, scipy. On the cluster
+these come from `module load scanpy/1.9.8-foss-2023a`.
+
+## Data
+
+All sections are public, from GEO series GSE320041, GSE250636, GSE271422 and
+GSE316760. `manifests/manifest.tsv` carries the per-section download URLs.
+No new human tissue was collected.
