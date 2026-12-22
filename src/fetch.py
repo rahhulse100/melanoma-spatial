@@ -3,7 +3,11 @@
 (no more than 3 requests/second); we use one request every 0.7 s."""
 import argparse, csv, os, sys, time, urllib.request
 
-UA = "melanoma-spatial-study/0.1 (academic reanalysis; contact: rahhulse100@ou.edu)"
+# NCBI asks that automated requests identify a contact address. Set
+# MELSPAT_CONTACT in the environment; the placeholder below is used if unset,
+# and NCBI may throttle requests that carry no real contact.
+_CONTACT = os.environ.get("MELSPAT_CONTACT", "set MELSPAT_CONTACT")
+UA = f"melanoma-spatial-study/0.1 (academic reanalysis; contact: {_CONTACT})"
 
 def get(url, dest, pause=0.7):
     if os.path.exists(dest) and os.path.getsize(dest) > 0:

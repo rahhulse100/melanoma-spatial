@@ -111,3 +111,12 @@ these come from `module load scanpy/1.9.8-foss-2023a`.
 All sections are public, from GEO series GSE320041, GSE250636, GSE271422 and
 GSE316760. `manifests/manifest.tsv` carries the per-section download URLs.
 No new human tissue was collected.
+
+## Contact for data download
+
+`fetch.py` identifies itself to NCBI as its guidance asks. Set your address
+before fetching:
+
+```bash
+export MELSPAT_CONTACT="you@example.edu"
+```
