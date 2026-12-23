@@ -6,7 +6,10 @@ naive null versus the autocorrelation-preserving torus-shift null, per variant
 and overall; (2) the per-section association rho, combined by DerSimonian-Laird
 random effects, which reports tau^2 and I^2 rather than assuming one true value.
 """
+import os, sys
 import numpy as np, pandas as pd
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else "out"
 
 def dersimonian_laird(y, se):
     ok = np.isfinite(y) & np.isfinite(se) & (se > 0)
@@ -24,11 +27,11 @@ def dersimonian_laird(y, se):
     return dict(k=len(y), mu=mu, se=np.sqrt(1 / ws.sum()), Q=Q, tau2=tau2,
                 I2=max(0.0, (Q - df) / Q) * 100 if Q > 0 else 0.0)
 
-g = pd.read_csv("results2/grid_table.csv")
+g = pd.read_csv(os.path.join(OUT, "variants", "grid_table.csv"))
 
 # Variants that are computationally identical must not be pooled twice.
 # hex_neighbours() branches only on ring == 1, so rings=2 and rings=3 give the
-# same neighbourhood; zscore_r3 duplicates zscore_r2 exactly.
+# same neighborhood; zscore_r3 duplicates zscore_r2 exactly.
 num = [c for c in g.select_dtypes("number").columns if c != "rings"]
 seen, dup = {}, []
 for v, d in g.groupby("variant"):
@@ -52,7 +55,8 @@ for v, d in g.groupby("variant"):
                      sig_torus=s_tor, n_torus=n_tor, pct_torus=100*s_tor/max(n_tor,1),
                      **{f"dl_{k}": val for k, val in dl.items()}))
 P = pd.DataFrame(rows)
-P.to_csv("results2/pooled_table.csv", index=False)
+DEST = os.path.join(OUT, "pooled_table.csv")
+P.to_csv(DEST, index=False)
 tot_sn, tot_nn = int(P.sig_naive.sum()), int(P.n_naive.sum())
 tot_st, tot_nt = int(P.sig_torus.sum()), int(P.n_torus.sum())
 print(P[["variant","n_sections","sig_naive","n_naive","sig_torus","n_torus",
@@ -61,4 +65,4 @@ print(P[["variant","n_sections","sig_naive","n_naive","sig_torus","n_torus",
 print()
 print(f"POOLED naive   : {tot_sn}/{tot_nn} = {100*tot_sn/tot_nn:.1f}%")
 print(f"POOLED spatial : {tot_st}/{tot_nt} = {100*tot_st/tot_nt:.1f}%")
-print("wrote results2/pooled_table.csv")
+print("wrote", DEST)

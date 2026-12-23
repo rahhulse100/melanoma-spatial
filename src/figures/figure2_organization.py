@@ -1,10 +1,10 @@
-"""Figure 2: the organisation asymmetry, at the first ring and across spatial lag.
+"""Figure 2: the organization asymmetry, at the first ring and across spatial lag.
 
-Panels A-E compare Moran's I of the tumour state axis against the myeloid
+Panels A-E compare Moran's I of the tumor state axis against the myeloid
 signature per section; F-G repeat the comparison at every ring of the hex
 lattice. Reads the concatenated tables written by the cluster jobs.
 
-    python3 src/figures/figure2_organisation.py [OUT_DIR] [DEST_DIR]
+    python3 src/figures/figure2_organization.py [OUT_DIR] [DEST_DIR]
 """
 import os, sys, numpy as np, pandas as pd
 from scipy.stats import wilcoxon
@@ -46,7 +46,7 @@ def render(p, w, h, name):
 
 
 def assemble(rows, stem):
-    """Paste rendered panels onto one canvas, each row centred on the page width."""
+    """Paste rendered panels onto one canvas, each row centered on the page width."""
     height_in = sum(h for h, _ in rows) + G * (len(rows) - 1)
     cv = Image.new("RGB", (round(W * DPI), round(height_in * DPI)), "white")
     y = 0.0
@@ -138,10 +138,10 @@ pE = (ggplot(E, aes("raw", "res", fill="Signature"))
       + base() + theme(legend_position=(0.80, 0.17), legend_title=element_blank()))
 
 NAMES = {"stroma_all": "Stroma", "myeloid_all": "Myeloid (all)",
-         "myeloid_tumour": "Myeloid (tumour)", "state": "Tumour state",
+         "myeloid_tumour": "Myeloid (tumor)", "state": "Tumor state",
          "lineage_tumour": "Lineage", "kera_all": "Keratinocyte"}
-COLS = {"Stroma": "#8172B3", "Myeloid (all)": "#5B8FC9", "Myeloid (tumour)": "#2CA02C",
-        "Tumour state": "#C0392B", "Lineage": "#DD8452", "Keratinocyte": "#9E9E9E"}
+COLS = {"Stroma": "#8172B3", "Myeloid (all)": "#5B8FC9", "Myeloid (tumor)": "#2CA02C",
+        "Tumor state": "#C0392B", "Lineage": "#DD8452", "Keratinocyte": "#9E9E9E"}
 med = (CG[CG.field.isin(NAMES)].assign(Compartment=lambda d: d.field.map(NAMES))
        .groupby(["Compartment", "ring"], observed=True).morans_I.median().reset_index())
 med["Compartment"] = pd.Categorical(med.Compartment, list(COLS))

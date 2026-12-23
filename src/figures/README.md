@@ -12,7 +12,7 @@ and 300 dpi.
 | Script | Figures | Reads |
 |---|---|---|
 | `figure1_and_4.py` | 1 (cohort and validation), 4 (application) | main, variants, purity, radius, control |
-| `figure2_organisation.py` | 2 (organisation asymmetry, and across spatial lag) | depth, asym, correlogram |
+| `figure2_organization.py` | 2 (organization asymmetry, and across spatial lag) | depth, asym, correlogram |
 | `figure3_simulation.py` | 3 (null calibration, information loss and power) | simulation |
 | `figure5_and_6.py` | 5 (robustness to analysis choices), 6 (stratification) | variants, pooled, asym, radius |
 

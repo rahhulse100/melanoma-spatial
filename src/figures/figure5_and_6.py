@@ -1,7 +1,7 @@
 """Figures 5 and 6: robustness to analysis choices, and stratification.
 
 Figure 5 asks whether the inflation and the sign instability survive changes to
-how the state axis is defined; Figure 6 asks whether the organisation asymmetry
+how the state axis is defined; Figure 6 asks whether the organization asymmetry
 is driven by tissue site, contributing study, section size or patient.
 
     python3 src/figures/figure5_and_6.py [OUT_DIR] [DEST_DIR]
@@ -47,7 +47,7 @@ def render(p, w, h, name):
 
 
 def assemble(rows, stem):
-    """Paste rendered panels onto one canvas, each row centred on the page width."""
+    """Paste rendered panels onto one canvas, each row centered on the page width."""
     height_in = sum(h for h, _ in rows) + G * (len(rows) - 1)
     cv = Image.new("RGB", (round(W * DPI), round(height_in * DPI)), "white")
     y = 0.0
@@ -174,7 +174,7 @@ f6C = (ggplot(A, aes("n_tumour_spots", "z_difference"))
        + annotate("text", x=A.n_tumour_spots.min(), y=A.z_difference.max(),
                   label="Spearman r = %.2f, p = %.2f" % (r_sz, p_sz),
                   size=8, family=FONT, ha="left")
-       + labs(x="Tumour spots (n)", y="z difference",
+       + labs(x="Tumor spots (n)", y="z difference",
               title="Not driven by section size", tag="C") + base())
 
 rep = A[A.patient_id.isin(A.patient_id[A.patient_id.duplicated()].unique())].copy()

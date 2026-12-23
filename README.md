@@ -61,7 +61,7 @@ sbatch --array=0-30   src/run_control2.sbatch
 sbatch --array=0-30   src/run_maskcal.sbatch
 sbatch --array=0-30   src/run_corr.sbatch
 sbatch --array=0-1    src/run_sim.sbatch
-python3 src/pool.py --indir out --out out/pooled_table.csv
+python3 src/pool.py out
 for f in src/figures/figure*.py; do python3 "$f"; done
 python3 src/build_pdf.py
 ```

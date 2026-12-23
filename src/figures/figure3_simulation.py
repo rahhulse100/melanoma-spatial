@@ -55,7 +55,7 @@ def render(p, w, h, name):
 
 
 def assemble(rows, stem):
-    """Paste rendered panels onto one canvas, each row centred on the page width."""
+    """Paste rendered panels onto one canvas, each row centered on the page width."""
     height_in = sum(h for h, _ in rows) + G * (len(rows) - 1)
     cv = Image.new("RGB", (round(W * DPI), round(height_in * DPI)), "white")
     y = 0.0

@@ -53,7 +53,7 @@ fig = plt.figure(figsize=(W, 5.1))
 gs = fig.add_gridspec(2, 3, hspace=0.42, wspace=0.42, left=0.175, right=0.985, top=0.945, bottom=0.145)
 
 axA = fig.add_subplot(gs[0, 0])
-steps = ["screened", "human melanoma", "has coordinates", "patient tumour", "analysed"]
+steps = ["screened", "human melanoma", "has coordinates", "patient tumor", "analyzed"]
 labs  = ["58 series", "58 series", "5 series", "4 studies", "29 sections"]
 y = np.arange(len(steps))[::-1]
 axA.barh(y, [1]*len(y), color="#CFD8DC", edgecolor="black", linewidth=0.8, height=0.74)
@@ -124,7 +124,7 @@ ax.axvline(0, color="black", lw=1.0, zorder=2); med = s.rho_state_nbmyeloid.medi
 ax.axvline(med, color="#D62728", lw=2.0, ls="--", zorder=3)
 ax.annotate(f"Median = {med:.3f}", xy=(med, 3), xytext=(-0.46, 6.5), fontsize=SM,
             arrowprops=dict(arrowstyle="->", lw=1.0, color="black"))
-ax.set_xlabel("Spearman $\\rho$ (state vs neighbourhood myeloid)")
+ax.set_xlabel("Spearman $\\rho$ (state vs neighborhood myeloid)")
 ax.set_yticks([]); ax.set_ylabel("Sections"); ax.margins(0.06); ax.grid(axis="y", visible=False)
 plab(ax, "A", dx=-0.075); ax.set_title("Per-section association", **dict(fontsize=10, fontweight="bold", pad=5))
 
@@ -160,7 +160,7 @@ rr = rad.groupby("radius_um").apply(lambda x: pd.Series({
     "spatial": (x.p_torus_shift < 0.05).sum()/x.p_torus_shift.notna().sum()*100})).reset_index()
 ax.plot(rr.radius_um, rr.naive, "o-", color="#D62728", lw=2.0, ms=7, mec="black", mew=0.6, label="Naive", zorder=4)
 ax.plot(rr.radius_um, rr.spatial, "s-", color="#1F77B4", lw=2.0, ms=7, mec="black", mew=0.6, label="Spatial null", zorder=4)
-ax.set_xlabel("Neighbourhood radius (µm)"); ax.set_ylabel("Sections significant (%)")
+ax.set_xlabel("Neighborhood radius (µm)"); ax.set_ylabel("Sections significant (%)")
 ax.set_xlim(70, 430); ax.margins(y=0.22)
 ax.legend(frameon=True, fancybox=False, edgecolor="black", fontsize=SM, loc="center right")
 plab(ax, "D", dx=-0.095); ax.set_title("Inflation against radius", **dict(fontsize=10, fontweight="bold", pad=5))
