@@ -28,6 +28,9 @@ def dersimonian_laird(y, se):
                 I2=max(0.0, (Q - df) / Q) * 100 if Q > 0 else 0.0)
 
 g = pd.read_csv(os.path.join(OUT, "variants", "grid_table.csv"))
+# rows without an observed rho are sections the pipeline could not analyse
+# (non-hex grids); they are not tests and must not enter any denominator.
+g = g[g.rho_state_nbmyeloid.notna()]
 
 # Variants that are computationally identical must not be pooled twice.
 # hex_neighbours() branches only on ring == 1, so rings=2 and rings=3 give the
@@ -57,12 +60,20 @@ for v, d in g.groupby("variant"):
 P = pd.DataFrame(rows)
 DEST = os.path.join(OUT, "pooled_table.csv")
 P.to_csv(DEST, index=False)
-tot_sn, tot_nn = int(P.sig_naive.sum()), int(P.n_naive.sum())
-tot_st, tot_nt = int(P.sig_torus.sum()), int(P.n_torus.sum())
+# The headline pool runs over the three variants of the STATE AXIS. zscore_r3
+# varies the neighbourhood size instead, and its per-section correlations agree
+# with zscore_r2 at Spearman 0.985, so folding it in would weight the z-score
+# family three to one against the published-threshold definition without adding
+# independent information. It is reported on its own row and in the radius
+# analysis, which covers the same axis in physical units.
+STATE_VARIANTS = ["pham_r2", "zscore_r2", "zscore_q50"]
+Pp = P[P.variant.isin(STATE_VARIANTS)]
+tot_sn, tot_nn = int(Pp.sig_naive.sum()), int(Pp.n_naive.sum())
+tot_st, tot_nt = int(Pp.sig_torus.sum()), int(Pp.n_torus.sum())
 print(P[["variant","n_sections","sig_naive","n_naive","sig_torus","n_torus",
          "dl_k","dl_mu","dl_tau2","dl_I2"]].to_string(index=False,
       float_format=lambda x: f"{x:.3f}"))
 print()
-print(f"POOLED naive   : {tot_sn}/{tot_nn} = {100*tot_sn/tot_nn:.1f}%")
-print(f"POOLED spatial : {tot_st}/{tot_nt} = {100*tot_st/tot_nt:.1f}%")
+print(f"POOLED naive   (3 state variants): {tot_sn}/{tot_nn} = {100*tot_sn/tot_nn:.1f}%")
+print(f"POOLED spatial (3 state variants): {tot_st}/{tot_nt} = {100*tot_st/tot_nt:.1f}%")
 print("wrote", DEST)
