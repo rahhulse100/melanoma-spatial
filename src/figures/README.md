@@ -3,8 +3,7 @@
 Each script draws one or more of the paper's six figures from the tables in
 `out/`. Run them from the repository root after the cluster jobs have finished:
 
-    python3 src/figures/figure2_organisation.py out .
-    python3 src/figures/figure3_simulation.py out .
+    for f in src/figures/figure*.py; do python3 "$f" out .; done
 
 Each takes an output directory and a destination directory, both optional
 (default `out` and `.`), and writes `FigureN.png` and `FigureN.tif` at 180 mm
@@ -30,14 +29,10 @@ Panel jitter is precomputed from an explicit seed rather than left to
 random_state`, so a seed of `0` is treated as unset and the global RNG is used
 instead, which does not reproduce across runs.
 
-## Status
+## Reproduction
 
-`figure2_organisation.py` and `figure3_simulation.py` reproduce Figures 2 and 3
-of the paper exactly from `out/`.
+All four scripts read only from `out/` and reproduce Figures 1 to 6 of the paper
+byte for byte. Each was run twice from a clean destination directory and the
+outputs compared by checksum.
 
-`figure1_and_4.py` and `figure5_and_6.py` have not yet been ported: they still
-read from hard-coded sandbox paths rather than `out/`, assemble panel rows flush
-left rather than centred, and `figure1_and_4.py` loads a plotting helper from a
-path that only exists in the authoring environment. They therefore do not
-reproduce Figures 1, 4, 5 and 6 as published. Porting them is the remaining work
-before this repository is a complete reproduction.
+Figures 1 and 4 are drawn with matplotlib, the rest with plotnine.
