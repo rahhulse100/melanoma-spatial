@@ -71,7 +71,7 @@ axB.set_ylabel("Sections (n)"); axB.margins(y=0.24); axB.grid(axis="x", visible=
 
 axC = fig.add_subplot(gs[0, 2])
 for c, g in sec.groupby("cohort"):
-    axC.scatter(g.n_spots_qc, g.median_counts/1000, s=24, color=COH.get(c, "grey"),
+    axC.scatter(g.n_spots_qc, g.median_counts/1000, s=24, color=COH.get(c, "gray"),
                 edgecolor="black", linewidth=0.5, zorder=3)
 axC.set_xlabel("Spots after QC"); axC.set_ylabel("Counts per spot (k)"); axC.margins(0.14)
 plab(axC, "C", dx=-0.34); axC.set_title("Depth and size", **dict(fontsize=10, fontweight="bold", pad=5))
@@ -103,7 +103,7 @@ for i, (nm, v) in enumerate(feat.items()):
     axE.hlines(np.median(v), i-0.3, i+0.3, color="#D62728", lw=2.5, zorder=4)
 axE.set_xticks(pos); axE.set_xticklabels(list(feat)); axE.set_xlim(-0.6, len(feat)-0.4)
 axE.set_ylabel("Moran's $I$"); axE.margins(y=0.14); axE.grid(axis="x", visible=False)
-plab(axE, "E", dx=-0.115); axE.set_title("Spatial autocorrelation by feature", **dict(fontsize=10, fontweight="bold", pad=5))
+plab(axE, "E", dx=-0.115); axE.set_title("Autocorrelation by feature", **dict(fontsize=10, fontweight="bold", pad=5))
 
 handles = [plt.Line2D([], [], marker="o", ls="", color=v, label=kk, markersize=6,
                       markeredgecolor="black", markeredgewidth=0.5) for kk, v in COH.items()]
@@ -118,7 +118,7 @@ g3 = f3.add_gridspec(2, 3, hspace=0.40, wspace=0.42, left=0.115, right=0.975, to
 
 ax = f3.add_subplot(g3[0, :2])
 s = sec.dropna(subset=["rho_state_nbmyeloid"]).sort_values("rho_state_nbmyeloid").reset_index(drop=True)
-ax.scatter(s.rho_state_nbmyeloid, range(len(s)), s=28, color=[COH.get(c, "grey") for c in s.cohort],
+ax.scatter(s.rho_state_nbmyeloid, range(len(s)), s=28, color=[COH.get(c, "gray") for c in s.cohort],
            edgecolor="black", linewidth=0.5, zorder=4)
 ax.axvline(0, color="black", lw=1.0, zorder=2); med = s.rho_state_nbmyeloid.median()
 ax.axvline(med, color="#D62728", lw=2.0, ls="--", zorder=3)

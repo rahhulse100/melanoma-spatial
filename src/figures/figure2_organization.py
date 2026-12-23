@@ -86,9 +86,9 @@ def paired(df, a, b, title, tag, ylab, pstr):
 
 
 # Mathtext, not unicode superscripts: Liberation Sans has no superscript-minus glyph.
-pA = paired(D, "I_state", "I_myeloid", "Raw scores", "A", "Moran's $I$",
+pA = paired(D, "I_state", "I_myeloid", "Raw Moran's $I$", "A", "Moran's $I$",
             r"$p = 1.03 \times 10^{-5}$")
-pB = paired(D, "I_state_depthres", "I_myeloid_depthres", "Depth-residualised", "B",
+pB = paired(D, "I_state_depthres", "I_myeloid_depthres", "Depth-residualized $I$", "B",
             "Moran's $I$", r"$p = 3.37 \times 10^{-6}$")
 
 Z = pd.concat([pd.DataFrame({"g": "State",      "z": AS.z_state}),
@@ -106,7 +106,7 @@ pC = (ggplot(Z, aes("x", "z")) + geom_hline(yintercept=0, color="black", size=0.
       + scale_fill_manual(values={"State": "#5B8FC9", "Myeloid": "#C0392B",
                                   "Difference": "#2CA02C"}, guide=None)
       + scale_x_continuous(breaks=[1, 2, 3], labels=ZORD, limits=(0.5, 3.5))
-      + labs(x="", y="z vs matched null", title="Both exceed matched nulls", tag="C") + base())
+      + labs(x="", y="z vs matched null", title="z against matched nulls", tag="C") + base())
 
 R = D.melt(id_vars="section_id", value_vars=["r_state_depth", "r_myeloid_depth"],
            var_name="g", value_name="r")
@@ -123,7 +123,7 @@ pD = (ggplot(R, aes("x", "r")) + geom_hline(yintercept=0, color="black", size=0.
                       color="black", size=0.6)
       + scale_fill_manual(values={"State": "#5B8FC9", "Myeloid": "#C0392B"}, guide=None)
       + scale_x_continuous(breaks=[1, 2], labels=RORD, limits=(0.5, 2.5))
-      + labs(x="", y="Spearman r with log counts", title="Opposite signs with depth", tag="D")
+      + labs(x="", y="Spearman r with log counts", title="Correlation with depth", tag="D")
       + base())
 
 E = pd.concat([pd.DataFrame({"raw": D.I_state,   "res": D.I_state_depthres,   "Signature": "State"}),
@@ -133,8 +133,8 @@ pE = (ggplot(E, aes("raw", "res", fill="Signature"))
       + geom_abline(slope=1, intercept=0, color="black", size=0.5)
       + geom_point(size=2.0, stroke=0.3, color="black")
       + scale_fill_manual(values={"State": "#5B8FC9", "Myeloid": "#C0392B"})
-      + labs(x="Moran's $I$ raw", y="Moran's $I$ residualised",
-             title="Magnitude removed, order kept", tag="E")
+      + labs(x="Moran's $I$ raw", y="Moran's $I$ residualized",
+             title="Raw against residualized", tag="E")
       + base() + theme(legend_position=(0.80, 0.17), legend_title=element_blank()))
 
 NAMES = {"stroma_all": "Stroma", "myeloid_all": "Myeloid (all)",
@@ -150,7 +150,7 @@ pF = (ggplot(med, aes("ring", "morans_I", color="Compartment", shape="Compartmen
       + scale_color_manual(values=COLS)
       + scale_x_continuous(breaks=sorted(CG.ring.unique()))
       + labs(x="Ring (lag)", y="Median Moran's $I$",
-             title="Ordering stable across scale", tag="F")
+             title="Compartment ordering by lag", tag="F")
       + base() + theme(legend_position=(0.70, 0.68), legend_title=element_blank(),
                        legend_text=element_text(size=7)))
 
@@ -169,7 +169,7 @@ pG = (ggplot(S, aes("ring", "n"))
       + scale_x_continuous(breaks=S.ring.tolist())
       + scale_y_continuous(limits=(0, S.tot.iloc[0] + 3), expand=(0, 0, 0.02, 0))
       + labs(x="Ring (lag)", y="Sections, myeloid > state (of %d)" % S.tot.iloc[0],
-             title="Holds at every lag", tag="G") + base())
+             title="Asymmetry by lag", tag="G") + base())
 
 assemble([(2.25, [(render(pA, 2.25, 2.25, "f2a"), 2.25),
                   (render(pB, 2.25, 2.25, "f2b"), 2.25),

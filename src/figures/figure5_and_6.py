@@ -81,7 +81,7 @@ f5A = (ggplot(Sg, aes("Variant", "pct", fill="Null model"))
        + geom_col(position=position_dodge(width=0.75), width=0.7, color="black", size=0.4)
        + scale_fill_manual(values={"Naive": "#C0392B", "Spatial null": "#5B8FC9"})
        + scale_y_continuous(expand=(0, 0, 0.12, 0))
-       + labs(x="", y="Sections significant (%)", title="Inflation in every variant", tag="A")
+       + labs(x="", y="Sections significant (%)", title="Significance by variant", tag="A")
        + base() + theme(panel_grid_major_x=element_blank(), legend_position="bottom",
                         legend_title=element_blank()))
 
@@ -108,7 +108,7 @@ f5C = (ggplot(GV, aes("x", "rho_state_nbmyeloid"))
                                ymax="rho_state_nbmyeloid"), width=0.55, color="black", size=0.6)
        + scale_fill_hue(guide=None)
        + scale_x_continuous(breaks=[1, 2, 3], labels=VORD, limits=(0.5, 3.5))
-       + labs(x="", y="Spearman \u03c1", title="Sign flips in every variant", tag="C")
+       + labs(x="", y="Spearman \u03c1", title="Per-section $\\rho$ by variant", tag="C")
        + base() + theme(panel_grid_major_x=element_blank()))
 
 w = grid.pivot_table(index="section_id", columns="variant", values="rho_state_nbmyeloid")
@@ -122,7 +122,7 @@ f5D = (ggplot(w.reset_index(), aes("pham_r2", "zscore_r2"))
        + annotate("text", x=w.pham_r2.min(), y=w.zscore_r2.max(),
                   label="Spearman r = %.2f" % r_ag, size=8, family=FONT, ha="left")
        + labs(x="\u03c1, published thresholds", y="\u03c1, z-score ring 2",
-              title="Variants agree per section", tag="D") + base())
+              title="Variant agreement", tag="D") + base())
 
 assemble([(2.55, [(render(f5A, 2.60, 2.55, "f5a"), 2.60),
                   (render(f5B, 4.32, 2.55, "f5b"), 4.32)]),
@@ -148,7 +148,7 @@ f6A = (ggplot(A, aes("x_site", "z_difference"))
        + annotate("text", x=1.5, y=top * 1.20, label="p = %.3f" % u.pvalue, size=8, family=FONT)
        + scale_y_continuous(expand=(0.05, 0, 0.20, 0))
        + scale_x_continuous(breaks=[1, 2], labels=SORD, limits=(0.5, 2.5))
-       + labs(x="", y="z difference (myeloid \u2212 state)", title="Weaker in CNS", tag="A")
+       + labs(x="", y="z difference (myeloid \u2212 state)", title="By tissue site", tag="A")
        + base() + theme(panel_grid_major_x=element_blank()))
 
 CORD = sorted(A.cohort.unique())
@@ -163,7 +163,7 @@ f6B = (ggplot(A, aes("x_coh", "z_difference"))
        + scale_fill_hue(guide=None)
        + scale_x_continuous(breaks=list(range(1, len(CORD) + 1)), labels=CORD,
                             limits=(0.5, len(CORD) + 0.5))
-       + labs(x="", y="z difference", title="Consistent across studies", tag="B")
+       + labs(x="", y="z difference", title="By contributing study", tag="B")
        + base() + theme(axis_text_x=element_text(rotation=45, ha="right"),
                         panel_grid_major_x=element_blank()))
 
@@ -175,7 +175,7 @@ f6C = (ggplot(A, aes("n_tumour_spots", "z_difference"))
                   label="Spearman r = %.2f, p = %.2f" % (r_sz, p_sz),
                   size=8, family=FONT, ha="left")
        + labs(x="Tumor spots (n)", y="z difference",
-              title="Not driven by section size", tag="C") + base())
+              title="Against section size", tag="C") + base())
 
 rep = A[A.patient_id.isin(A.patient_id[A.patient_id.duplicated()].unique())].copy()
 f6D = (ggplot(rep, aes("patient_id", "z_difference"))
@@ -183,7 +183,7 @@ f6D = (ggplot(rep, aes("patient_id", "z_difference"))
        + geom_line(aes(group="patient_id"), color="#BDBDBD", size=0.5)
        + geom_point(aes(fill="patient_id"), size=2.8, stroke=0.3, color="black")
        + scale_fill_hue(guide=None)
-       + labs(x="", y="z difference", title="Replicates agree", tag="D")
+       + labs(x="", y="z difference", title="Replicate sections", tag="D")
        + base() + theme(panel_grid_major_x=element_blank()))
 
 assemble([(2.55, [(render(f6A, 2.30, 2.55, "f6a"), 2.30),

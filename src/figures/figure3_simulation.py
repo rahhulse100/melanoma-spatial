@@ -93,20 +93,20 @@ A1, A2 = field(1.5), field(1.5)
 df = pd.concat([tidy(A1, "Field A (state)", "Field"), tidy(A2, "Field B (myeloid)", "Field")])
 pA = (ggplot(df, aes("c", "r", fill="v")) + geom_tile() + FILL
       + facet_wrap("~Field") + coord_equal()
-      + labs(x="", y="", title="Independent fields, each spatially smooth", tag="A")
+      + labs(x="", y="", title="Simulated independent fields", tag="A")
       + base() + IMG)
 
 rng2 = np.random.default_rng(11)
 F = field(1.5)
 perm = rng2.permutation(F.ravel()).reshape(F.shape)
 shift = np.roll(np.roll(F, 23, 0), 17, 1)
-NUL = pd.concat([tidy(F,     "Observed field (I = %.2f)"     % morans(F),     "Panel"),
-                 tidy(perm,  "Naive permutation (I = %.2f)"  % morans(perm),  "Panel"),
+NUL = pd.concat([tidy(F,     "Observed (I = %.2f)"     % morans(F),     "Panel"),
+                 tidy(perm,  "Permuted (I = %.2f)"  % morans(perm),  "Panel"),
                  tidy(shift, "Torus shift (I = %.2f)"        % morans(shift), "Panel")])
 NUL["Panel"] = pd.Categorical(NUL.Panel, NUL.Panel.unique())
 pB = (ggplot(NUL, aes("c", "r", fill="v")) + geom_tile() + FILL
       + facet_wrap("~Panel") + coord_equal()
-      + labs(x="", y="", title="What each null model does to the spatial structure", tag="B")
+      + labs(x="", y="", title="Effect of each null on structure", tag="B")
       + base() + IMG)
 
 g = S.groupby("sigma").apply(lambda d: pd.Series({
@@ -124,7 +124,7 @@ pC = (ggplot(L, aes("morans_I", "fpr", color="Null model", shape="Null model"))
       + scale_shape_manual(values=["o", "^"]) + scale_y_continuous(limits=(0, 100))
       + annotate("text", x=0.52, y=9.5, label="nominal 5%", size=8, family=FONT)
       + labs(x="Moran's $I$ of the simulated fields", y="False positive rate (%)",
-             title="Naive testing is miscalibrated", tag="C")
+             title="False positive rate by smoothness", tag="C")
       + base() + theme(legend_position=(0.70, 0.45), legend_title=element_blank()))
 
 q = (P7.groupby(["sigma", "alpha"]).apply(lambda d: pd.Series({
@@ -142,7 +142,7 @@ pD = (ggplot(q, aes("alpha", "power", color="Autocorrelation", shape="Autocorrel
       + scale_y_continuous(limits=(0, 100))
       + annotate("text", x=0.56, y=84.5, label="80% power", size=8, family=FONT)
       + labs(x="True coupling between fields (\u03b1)", y="Detection rate (%)",
-             title="The calibrated test retains power", tag="D")
+             title="Power against true coupling", tag="D")
       + base() + theme(legend_position=(0.70, 0.42), legend_title=element_blank()))
 
 pE = (ggplot(g, aes("morans_I", "n_eff"))
@@ -152,7 +152,7 @@ pE = (ggplot(g, aes("morans_I", "n_eff"))
       + scale_y_log10()
       + annotate("text", x=0.46, y=4600, label="n = %d" % (R * C), size=8, family=FONT)
       + labs(x="Moran's $I$", y="Effective sample size",
-             title="Information collapses", tag="E") + base())
+             title="Effective sample size", tag="E") + base())
 
 nul = P7[P7.alpha == 0.0]
 lim = (float(min(nul.n_eff_crh.min(), nul.n_eff_torus.min())) * 0.85,
@@ -170,7 +170,7 @@ pF = (ggplot(nul, aes("n_eff_torus", "n_eff_crh", color="Autocorrelation", shape
       + annotate("text", x=lim[0] * 3.0, y=lim[1] * 0.70, family=FONT, size=7.5,
                  label="median error %.0f%%\nr = %.2f" % (err, lr))
       + labs(x="n_eff, torus variance", y="n_eff, closed form",
-             title="Closed form agrees", tag="F") + base())
+             title="Estimator agreement", tag="F") + base())
 
 pG = (ggplot(q[q.alpha > 0], aes("median_rho", "power",
                                  color="Autocorrelation", shape="Autocorrelation"))
@@ -180,7 +180,7 @@ pG = (ggplot(q[q.alpha > 0], aes("median_rho", "power",
       + scale_shape_manual(values=["o", "s", "^"], guide=None)
       + scale_y_continuous(limits=(0, 100))
       + labs(x="Observable Spearman \u03c1", y="Detection rate (%)",
-             title="Power in observable units", tag="G") + base())
+             title="Power against $\\rho$", tag="G") + base())
 
 assemble([(1.85, [(render(pA, 4.70, 1.85, "f3a"), 4.70)]),
           (2.05, [(render(pB, 7.00, 2.05, "f3b"), 7.00)]),
