@@ -1,23 +1,43 @@
 # Figure code
 
-Each script draws one or more figures from the tables in `out/`. They were
-written as analysis cells and are kept here as recovered, with the data paths
-pointing at the published table locations; adjust the paths at the top of each
-to your own `out/` layout before running.
+Each script draws one or more of the paper's six figures from the tables in
+`out/`. Run them from the repository root after the cluster jobs have finished:
+
+    python3 src/figures/figure2_organisation.py out .
+    python3 src/figures/figure3_simulation.py out .
+
+Each takes an output directory and a destination directory, both optional
+(default `out` and `.`), and writes `FigureN.png` and `FigureN.tif` at 180 mm
+and 300 dpi.
 
 | Script | Figures | Reads |
 |---|---|---|
-| `figure1_and_4.py` | 1 (cohort and validation), 4 (application) | section, grid, purity, radius, control |
-| `figure2_organisation.py` | 2 (organisation asymmetry) | grid, asym, depth |
-| `figure3_calibration.py` | 3 (null calibration on a lattice) | null_simulation |
-| `figure5_and_6.py` | 5 (robustness to analysis choices), 6 (stratification) | grid, pooled, asym, radius |
-| `figure7_power.py` | 7 (power and effective sample size) | fig7_simulation |
-| `figure8_correlogram.py` | 8 (asymmetry across spatial lag) | correlogram |
+| `figure1_and_4.py` | 1 (cohort and validation), 4 (application) | main, variants, purity, radius, control |
+| `figure2_organisation.py` | 2 (organisation asymmetry, and across spatial lag) | depth, asym, correlogram |
+| `figure3_simulation.py` | 3 (null calibration, information loss and power) | simulation |
+| `figure5_and_6.py` | 5 (robustness to analysis choices), 6 (stratification) | variants, pooled, asym, radius |
 
-`figure3_calibration.py` and `figure7_power.py` read the outputs of
-`src/simulate.py`. `figure7_power.py` expects columns named `morans_I` and
-`sd_tor`; `simulate.py` writes `I` and `n_eff_torus`, so derive them with
-`morans_I = I` and `sd_tor = sqrt(1/(n_eff_torus - 1))`.
+`figure3_simulation.py` reads both outputs of `src/simulate.py` and recomputes
+Moran's *I* for its lattice panels with the same hex offsets and weighting that
+`simulate.py` uses, so the values printed on the panels are on the same scale as
+the simulation's own `morans_I` column.
 
-Figures 1 to 7 use plotnine at 180 mm width with Liberation Sans and are
-assembled from panels into a single raster. Figure 8 uses matplotlib.
+All figures use plotnine at 180 mm width with Liberation Sans, and are assembled
+from rendered panels onto a single raster with each row centred on the page.
+
+Panel jitter is precomputed from an explicit seed rather than left to
+`geom_jitter`. plotnine's `position_jitter` tests its seed with `if not
+random_state`, so a seed of `0` is treated as unset and the global RNG is used
+instead, which does not reproduce across runs.
+
+## Status
+
+`figure2_organisation.py` and `figure3_simulation.py` reproduce Figures 2 and 3
+of the paper exactly from `out/`.
+
+`figure1_and_4.py` and `figure5_and_6.py` have not yet been ported: they still
+read from hard-coded sandbox paths rather than `out/`, assemble panel rows flush
+left rather than centred, and `figure1_and_4.py` loads a plotting helper from a
+path that only exists in the authoring environment. They therefore do not
+reproduce Figures 1, 4, 5 and 6 as published. Porting them is the remaining work
+before this repository is a complete reproduction.
