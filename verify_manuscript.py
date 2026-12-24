@@ -45,8 +45,24 @@ sys.path.insert(0, str(REPO / "src"))
 import recompute as RC  # noqa: E402
 from recompute import MissingInput  # noqa: E402
 
-DEFAULT_MANUSCRIPT = REPO.parent / "results" / "manuscript.md"
-DEFAULT_DATA_ROOT = REPO.parent / "results"
+# The tables the table checks need are small and derived from public GEO data, so
+# they ship with the repository and are the default root. A clone therefore
+# verifies with no arguments and no external data.
+SHIPPED_DATA = REPO / "verification_data"
+DEFAULT_DATA_ROOT = SHIPPED_DATA if SHIPPED_DATA.is_dir() else REPO.parent / "results"
+
+
+def _find_manuscript() -> pathlib.Path:
+    """The manuscript source is not in the repository; look where it usually is."""
+    for cand in (REPO / "manuscript" / "manuscript.md",
+                 REPO.parent / "results" / "manuscript.md",
+                 pathlib.Path.home() / "Documents" / "manuscript.md"):
+        if cand.exists():
+            return cand
+    return REPO / "manuscript" / "manuscript.md"  # reported as missing, with the path
+
+
+DEFAULT_MANUSCRIPT = _find_manuscript()
 DEFAULT_FIGDIR = REPO.parent / "results" / "figs_final"
 
 WORD_INT = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
@@ -189,7 +205,10 @@ def run(args) -> int:
     claims = load_registry(args.registry)
     src = pathlib.Path(args.manuscript)
     if not src.exists():
-        print(f"manuscript source not found: {src}", file=sys.stderr)
+        print(f"manuscript source not found: {src}\n"
+              f"  The manuscript is not kept in this repository. Pass its path:\n"
+              f"      python verify_manuscript.py --manuscript /path/to/manuscript.md",
+              file=sys.stderr)
         return 2
     flat = strip_markdown(src.read_text())
     pdfvariants = pdf_text(pathlib.Path(args.pdf)) if args.pdf else None
