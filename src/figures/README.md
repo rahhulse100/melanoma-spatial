@@ -1,6 +1,6 @@
 # Figure code
 
-Each script draws one or more of the paper's six figures from the tables in
+Each script draws one or more of the paper's seven figures from the tables in
 `out/`. Run them from the repository root after the cluster jobs have finished:
 
     for f in src/figures/figure*.py; do python3 "$f" out .; done
@@ -14,7 +14,8 @@ and 300 dpi.
 | `figure1_and_4.py` | 1 (cohort and validation), 4 (application) | main, variants, purity, radius, control |
 | `figure2_organization.py` | 2 (organization asymmetry, and across spatial lag) | depth, asym, correlogram |
 | `figure3_simulation.py` | 3 (null calibration, information loss and power) | simulation |
-| `figure5_and_6.py` | 5 (robustness to analysis choices), 6 (stratification) | variants, pooled, asym, radius |
+| `figure5_and_6.py` | 5 (robustness to analysis choices) | variants, pooled, asym, radius |
+| `figure6_and_7.py` | 6 (stratification), 7 (cellular attribution) | asym, attrib |
 
 `figure3_simulation.py` reads both outputs of `src/simulate.py` and recomputes
 Moran's *I* for its lattice panels with the same hex offsets and weighting that
@@ -31,8 +32,27 @@ instead, which does not reproduce across runs.
 
 ## Reproduction
 
-All four scripts read only from `out/` and reproduce Figures 1 to 6 of the paper
-byte for byte. Each was run twice from a clean destination directory and the
-outputs compared by checksum.
+Each script reads only from `out/`, and two runs against the same `out/` tree
+agree by checksum.
+
+`out/` is written by the cluster jobs and is not committed. That is the one
+real gap: the code is all here, the tables are not. Verified on 2026-12-24
+against the tree recovered from the cluster, Figures 2, 3, 4 and 5 regenerate
+**pixel-identical**, and Figure 1 differs only in panel B, for the reason
+below.
+
+**Which pipeline is authoritative.** `src/pipeline2_enum.py` is the one the
+paper used: it enumerates the admissible torus offsets, capping the largest
+arrays at 4000. `src/pipeline2.py` is an earlier variant that samples 199
+offsets at random; it produced none of the published results, and tables left
+in the results tree from it disagree with the paper. Read `_enum` as the
+authoritative suffix throughout: the same holds for `pipeline_enum.py`,
+`purity_enum.py`, `radius_enum.py` and `maskcal_enum.py`, and their
+`run_*_enum.sbatch` scripts.
+
+One defect fixed on 2026-12-24: Figure 1B plotted all 31 rows of
+`section_table.csv`, including two GSE320041 sections excluded by the grid
+check as Visium HD square-bin arrays, so its bars summed to 31 where panel A
+of the same figure says 29. It is now drawn over the 29 analysed sections.
 
 Figures 1 and 4 are drawn with matplotlib, the rest with plotnine.

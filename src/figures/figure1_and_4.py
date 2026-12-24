@@ -41,6 +41,12 @@ def to_rgb_tiff(path):
     return Image.open(path).mode, round(os.path.getsize(path)/1e6, 2)
 
 sec  = pd.read_csv(os.path.join(OUT, "main", "section_table.csv"))
+# section_table holds every section attempted. Two GSE320041 sections are Visium HD
+# square-bin grids that the grid check rejects, and they carry no measurements; drop
+# them so the cohort panels agree with the 29 analysed sections the screening panel
+# reports.
+if "status" in sec.columns:
+    sec = sec[sec.status.isna()].reset_index(drop=True)
 grid = pd.read_csv(os.path.join(OUT, "variants", "grid_table.csv"))
 pur  = pd.read_csv(os.path.join(OUT, "purity", "purity_table.csv"))
 rad  = pd.read_csv(os.path.join(OUT, "radius", "radius_table.csv"))
