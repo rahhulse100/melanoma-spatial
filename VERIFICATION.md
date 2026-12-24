@@ -1,8 +1,10 @@
 # Verifying this manuscript
 
-Fast path, no cluster and no credentials:
+Fast path, no cluster and no credentials. The tables the table checks need ship
+in `verification_data/` and are the default data root, so a fresh clone verifies
+with nothing but the manuscript path:
 
-    python verify_manuscript.py
+    python verify_manuscript.py --manuscript /path/to/manuscript.md
     python verify_manuscript.py --mode figures
     python verify_manuscript.py --mode full --pdf melanoma-spatial-complete.pdf
     python -m pytest -q
@@ -36,13 +38,22 @@ outstanding.
 
 ## Current state
 
-`--mode full` against the current source and PDF: 43 PASS, 0 FAIL, 0 SKIP,
-0 BLOCKED, 3 MANUAL, 46 total. The rendered PDF agrees on 33 claims and could not
+From a fresh clone with only the shipped tables and the manuscript path:
+41 PASS, 0 FAIL, 2 SKIP (figure checks, which need the rendered deck), 0 BLOCKED,
+3 MANUAL, 46 total.
+
+With the figure deck and rendered PDF also supplied, `--mode full` gives
+43 PASS, 0 FAIL, 0 SKIP, 0 BLOCKED, 3 MANUAL, 46 total. The rendered PDF agrees on 33 claims and could not
 be located for 6, which is reported rather than counted as agreement. The three
 MANUAL items are the site coding of GSE320041, the stain identity in Figure 2 and
 the historical single-section selection rule.
 
 ## Scope, honestly
+
+The manuscript source is deliberately not in the repository; pass it with
+`--manuscript`. The figure deck and the rendered PDF are not in it either, so
+`--mode figures` and the PDF comparison need `--figdir`, `--figures-pdf` and
+`--pdf`.
 
 **Tables mode** recomputes group-level statistics, the leave-one-out family, the
 site strata, the null-testing counts, the transfer cohort and the cellular

@@ -11,6 +11,8 @@ exactly as published.
 """
 import argparse, json, os, sys
 import numpy as np, pandas as pd, scanpy as sc
+from shift_null import shift_pvalue  # single definition; see src/shift_null.py
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pipeline import HEX, SEL, MELD, DEDIF, MYEL, hex_neighbours, morans_I, torus_shift, zs, load_section
 
@@ -39,29 +41,6 @@ def neighbourhood_mean(values, coords, allc, rings):
         if vals:
             out[k] = float(np.mean(vals))
     return out
-
-def shift_pvalue(rho, null):
-    """Two-sided p from an enumerated shift null.
-
-    Two failure modes are handled explicitly because both otherwise produce a
-    confidently small p from no evidence:
-      * a non-finite observed statistic (constant or empty field): every
-        comparison against NaN is False, so the count collapses to 0 and the
-        p-value to 1/(n+1).  Return missing instead, with a reason.
-      * non-finite draws inside the null: they never satisfy the >= test but
-        were counted in the denominator, biasing p downward.  Drop them and
-        report how many were lost.
-    Returns (p, n_valid, n_dropped, reason).
-    """
-    null = np.asarray(null, dtype=float)
-    n_dropped = int(np.sum(~np.isfinite(null)))
-    null = null[np.isfinite(null)]
-    if not np.isfinite(rho):
-        return np.nan, int(len(null)), n_dropped, "observed statistic undefined"
-    if len(null) == 0:
-        return np.nan, 0, n_dropped, "no valid shifted statistics"
-    p = float((np.sum(np.abs(null) >= abs(rho)) + 1) / (len(null) + 1))
-    return p, int(len(null)), n_dropped, ""
 
 
 def run(a, args):
