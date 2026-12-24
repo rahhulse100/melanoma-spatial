@@ -79,6 +79,30 @@ def load_section(h5, positions):
     a.obs = a.obs.join(p.loc[common, ["array_row", "array_col"]])
     return a
 
+def shift_pvalue(rho, null):
+    """Two-sided p from an enumerated shift null.
+
+    Two failure modes are handled explicitly because both otherwise produce a
+    confidently small p from no evidence:
+      * a non-finite observed statistic (constant or empty field): every
+        comparison against NaN is False, so the count collapses to 0 and the
+        p-value to 1/(n+1).  Return missing instead, with a reason.
+      * non-finite draws inside the null: they never satisfy the >= test but
+        were counted in the denominator, biasing p downward.  Drop them and
+        report how many were lost.
+    Returns (p, n_valid, n_dropped, reason).
+    """
+    null = np.asarray(null, dtype=float)
+    n_dropped = int(np.sum(~np.isfinite(null)))
+    null = null[np.isfinite(null)]
+    if not np.isfinite(rho):
+        return np.nan, int(len(null)), n_dropped, "observed statistic undefined"
+    if len(null) == 0:
+        return np.nan, 0, n_dropped, "no valid shifted statistics"
+    p = float((np.sum(np.abs(null) >= abs(rho)) + 1) / (len(null) + 1))
+    return p, int(len(null)), n_dropped, ""
+
+
 def run(section_id, cohort, h5, positions, n_perm, min_counts, min_genes, tumour_q, out):
     a = load_section(h5, positions)
     n_spots_raw = a.n_obs
@@ -161,7 +185,7 @@ def run(section_id, cohort, h5, positions, n_perm, min_counts, min_genes, tumour
         if m.sum() >= 50:
             null.append(spearmanr(sh[m], nb_myel[m]).statistic)
     null = np.array(null)
-    p_shift = (np.sum(np.abs(null) >= abs(rho)) + 1) / (len(null) + 1) if len(null) else np.nan
+    p_shift, _n_valid, _n_dropped, _shift_reason = shift_pvalue(rho, null)
 
     row = dict(
         section_id=section_id, cohort=cohort,

@@ -126,3 +126,24 @@ before fetching:
 ```bash
 export MELSPAT_CONTACT="you@example.edu"
 ```
+
+## Revision of 2026-12-24
+
+`src/pipeline_enum.py` and `src/pipeline2_enum.py` now route the shift p-value
+through `shift_pvalue()`, which returns missing (with a reason) when the
+observed statistic is non-finite, and drops non-finite null draws from the
+denominator. Before this, an undefined observed correlation produced
+p = 1/(n+1); GSM9532660 under the `pham_r2` variant reported p = 0.00025 from
+4000 draws with no defined rho. No published count changes, because the
+analysis already restricted to the 86 section-tests with a defined statistic.
+
+`tests/test_shift_null.py` covers constant observed fields, invalid shifted
+fields, insufficient overlap, no valid shifts, the overlap boundary at exactly
+50 spots, ties, and the attainable-p floor. Run with
+`python3 -I -m pytest tests/test_shift_null.py -q`.
+
+Note that `src/maskcal_enum.py` is **not** the deployed tissue procedure: it
+caps its null at 199 evenly spaced shift maps, discards shifts leaving exactly
+50 overlapping spots (the deployed test retains them), and scores association
+by a standardized rank-score product rather than `scipy.stats.spearmanr`. The
+manuscript describes it as a closely related procedure on real masks.
