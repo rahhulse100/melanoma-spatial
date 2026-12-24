@@ -28,17 +28,28 @@ section; the table for an analysis is the concatenation of those files.
 | Step | Script | Job | Output |
 |---|---|---|---|
 | Fetch matrices and positions from GEO | `fetch.py` | - | `data/<section>/` |
-| Scoring, Moran's *I*, torus-shift null, permutation comparator | `pipeline.py` | `run_array.sbatch` | `out/main/` |
-| Analysis variants (state definition, rings, selection quantile) | `pipeline2.py` | `run_grid.sbatch` | `out/variants/` |
+| Scoring, Moran's *I*, torus-shift null, permutation comparator | `pipeline_enum.py` | `run_array_enum.sbatch` | `results/enum/` |
+| Analysis variants (state definition, rings, selection quantile) | `pipeline2_enum.py` | `run_grid_enum.sbatch` | `results/enum/` |
 | Expression-matched nulls | `asym.py` | `run_asym.sbatch` | `out/asym/` |
 | Depth residualisation | `depth.py` | `run_depth.sbatch` | `out/depth/` |
-| Purity adjustment by partial correlation | `purity.py` | `run_purity.sbatch` | `out/purity/` |
-| Physical-distance neighbourhoods | `radius.py` | `run_radius.sbatch` | `out/radius/` |
+| Purity adjustment by partial correlation | `purity_enum.py` | `run_purity_enum.sbatch` | `results/enum/` |
+| Physical-distance neighbourhoods | `radius_enum.py` | `run_radius_enum.sbatch` | `results/enum/` |
 | Stromal and keratinocyte positive controls | `control2.py` | `run_control2.sbatch` | `out/control/` |
-| Null calibration and power on real masks | `maskcal.py` | `run_maskcal.sbatch` | `out/maskcal/` |
+| Null calibration and power on real masks | `maskcal_enum.py` | `run_maskcal_enum.sbatch` | `results/enum/` |
 | Compartment-resolved spatial correlogram | `correlogram.py` | `run_corr.sbatch` | `out/correlogram/` |
 | Lattice simulations | `simulate.py` | `run_sim.sbatch` | `out/simulation/` |
 | Cross-variant pooling with duplicate detection | `pool.py` | - | `out/pooled_table.csv` |
+
+**Which scripts produced the published results.** The table above names the
+`_enum` scripts. These enumerate the admissible torus offsets deterministically.
+The unsuffixed siblings (`pipeline.py`, `pipeline2.py`, `maskcal.py`,
+`purity.py`, `radius.py`) sample offsets at random with `--n-perm`, and none of
+them produced a number reported in the manuscript as a driver. `pipeline.py` is
+still imported as a library by `pipeline2_enum.py`, which takes `HEX`,
+`torus_shift`, `morans_I`, `zs` and the signature definitions from it; only its
+command-line entry point is unused. Running an unsuffixed script will give
+different p-values from the published tables, because a sampled null of 199
+draws cannot resolve a p-value below 1/200.
 
 `sectionio.py` holds the position-file reader and the hexagonal-grid check that
 excludes Visium HD sections. `src/figures/` draws every figure from the tables
