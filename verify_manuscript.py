@@ -42,8 +42,19 @@ import unicodedata
 REPO = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(REPO / "src"))
 
-import recompute as RC  # noqa: E402
-from recompute import MissingInput  # noqa: E402
+try:
+    import recompute as RC  # noqa: E402
+    from recompute import MissingInput  # noqa: E402
+except ImportError as _exc:  # a missing dependency should say so, not traceback
+    _name = getattr(_exc, "name", None) or str(_exc)
+    sys.exit(
+        f"cannot start: required package {_name!r} is not installed.\n"
+        f"  Install the verification dependencies:\n"
+        f"      pip install -r {REPO / 'requirements-verify.txt'}\n"
+        f"  or, with conda:\n"
+        f"      conda install -y numpy pandas scipy pytest\n"
+        f"  Versions the current results were produced with are in "
+        f"{REPO / 'ENVIRONMENT.md'}.")
 
 # The tables the table checks need are small and derived from public GEO data, so
 # they ship with the repository and are the default root. A clone therefore
