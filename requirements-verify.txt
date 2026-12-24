@@ -1,0 +1,19 @@
+# Dependencies for the fast verification path:
+#     pip install -r requirements-verify.txt
+#     python verify_manuscript.py --manuscript /path/to/manuscript.md
+#     python -m pytest -q
+#
+# These are the floors the code needs, not the exact set the results were
+# produced with. That set is recorded in ENVIRONMENT.md.
+#
+# scipy >= 1.9 is a real floor: the exact Wilcoxon selector was renamed from
+# mode= to method= there. src/cohort.py accepts either, so older scipy works,
+# but it is untested here.
+#
+# The analysis pipelines need scanpy and anndata as well. The verifier does
+# not, deliberately, so the cheap check runs on a laptop.
+
+numpy>=1.24
+pandas>=2.0
+scipy>=1.9
+pytest>=7.0
