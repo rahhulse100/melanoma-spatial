@@ -1,0 +1,431 @@
+{
+  "registry_version": "1-2026-12-24",
+  "note": "Each claim names where it appears, a regex whose capture groups hold the published value as printed, and the function in src/recompute.py that derives the same quantity independently from source tables. The verifier reads the published value out of the document and compares it with the recomputed value. Expected and computed never come from the same place.",
+  "claims": [
+    {
+      "id": "cohort.candidate_sections",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Methods, Data assembly",
+      "recompute": "n_candidate_sections",
+      "anchor": "The final set is (\\d+) sections",
+      "kind": "int"
+    },
+    {
+      "id": "cohort.analysed_sections",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Methods, Data assembly",
+      "recompute": "n_analysed_sections",
+      "anchor": "of which (\\d+) are standard 10x Visium hexagonal arrays",
+      "kind": "int"
+    },
+    {
+      "id": "cohort.groups_primary",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Methods, Data assembly",
+      "recompute": "n_groups_primary",
+      "anchor": "The 29 sections come from (\\d+) analytical groups",
+      "kind": "int"
+    },
+    {
+      "id": "cohort.repeated_groups_all",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Methods, Data assembly",
+      "recompute": "n_repeated_groups_all",
+      "anchor": "(Five|Four|Six) patients contribute more than one section",
+      "kind": "word_int"
+    },
+    {
+      "id": "cohort.sections_cns",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Methods, Data assembly",
+      "recompute": "n_sections_cns",
+      "anchor": "(\\w+) sections are CNS metastases and \\d+ are non-CNS",
+      "kind": "word_int"
+    },
+    {
+      "id": "result.sections_positive",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Abstract, Results",
+      "recompute": "sections_positive",
+      "anchor": "more spatially organized than tumor cell state in (\\d+) of 29 sections",
+      "kind": "int"
+    },
+    {
+      "id": "result.primary_positive",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Abstract",
+      "recompute": "primary_positive",
+      "anchor": "in 24 of 29 sections and in (\\d+) of 19 patients",
+      "kind": "int"
+    },
+    {
+      "id": "result.primary_n",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Abstract",
+      "recompute": "primary_n",
+      "anchor": "in 24 of 29 sections and in \\d+ of (\\d+) patients",
+      "kind": "int"
+    },
+    {
+      "id": "result.median_moran_myeloid",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Abstract",
+      "recompute": "median_moran_myeloid",
+      "anchor": "median Moran.s I ([\\d.]+) versus [\\d.]+",
+      "kind": "float",
+      "tol_abs": 0.0005
+    },
+    {
+      "id": "result.median_moran_state",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Abstract",
+      "recompute": "median_moran_state",
+      "anchor": "median Moran.s I [\\d.]+ versus ([\\d.]+)",
+      "kind": "float",
+      "tol_abs": 0.0005
+    },
+    {
+      "id": "result.primary_p",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Abstract",
+      "recompute": "primary_p",
+      "anchor": "p = ([\\d.]+ . 10..) at the patient level",
+      "kind": "sci",
+      "tol_rel": 0.05
+    },
+    {
+      "id": "result.noncns_positive_abstract",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Abstract",
+      "recompute": "noncns_positive",
+      "anchor": "where it holds in (\\d+) of \\d+ patients",
+      "kind": "int"
+    },
+    {
+      "id": "result.noncns_n_abstract",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Abstract",
+      "recompute": "noncns_n",
+      "anchor": "where it holds in \\d+ of (\\d+) patients",
+      "kind": "int"
+    },
+    {
+      "id": "result.noncns_p_abstract",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Abstract",
+      "recompute": "noncns_p",
+      "anchor": "where it holds in \\d+ of \\d+ patients \\(p = ([\\d.]+ . 10..)\\)",
+      "kind": "sci",
+      "tol_rel": 0.05
+    },
+    {
+      "id": "result.noncns_positive_results",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Results, stratification",
+      "recompute": "noncns_positive",
+      "anchor": "19 of 21 sections and (\\d+) of \\d+ patients",
+      "kind": "int"
+    },
+    {
+      "id": "result.noncns_mean",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Results, stratification",
+      "recompute": "noncns_mean",
+      "anchor": "patient-level mean .I of \\+([\\d.]+) \\(95% CI",
+      "kind": "float",
+      "tol_abs": 0.0005
+    },
+    {
+      "id": "result.noncns_ci_lo",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Results, stratification",
+      "recompute": "noncns_ci_lo",
+      "anchor": "patient-level mean .I of \\+[\\d.]+ \\(95% CI \\+([\\d.]+) to",
+      "kind": "float",
+      "tol_abs": 0.004
+    },
+    {
+      "id": "result.noncns_ci_hi",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Results, stratification",
+      "recompute": "noncns_ci_hi",
+      "anchor": "patient-level mean .I of \\+[\\d.]+ \\(95% CI \\+[\\d.]+ to \\+([\\d.]+)\\)",
+      "kind": "float",
+      "tol_abs": 0.004
+    },
+    {
+      "id": "result.cns_mean",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Results, stratification",
+      "recompute": "cns_mean",
+      "anchor": "patient-level mean of \\+([\\d.]+) across only \\d+ patients",
+      "kind": "float",
+      "tol_abs": 0.0005
+    },
+    {
+      "id": "result.cns_n",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Results, stratification",
+      "recompute": "cns_n",
+      "anchor": "patient-level mean of \\+[\\d.]+ across only (\\d+) patients",
+      "kind": "int"
+    },
+    {
+      "id": "result.omit_largest_n",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Results, stratification",
+      "recompute": "omit_largest_n",
+      "anchor": "Dropping the largest series leaves (\\d+) patients",
+      "kind": "int"
+    },
+    {
+      "id": "result.omit_largest_positive",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Results, stratification",
+      "recompute": "omit_largest_positive",
+      "anchor": "Dropping the largest series leaves \\d+ patients, (\\d+) of them positive",
+      "kind": "int"
+    },
+    {
+      "id": "result.omit_largest_mean",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Results, stratification",
+      "recompute": "omit_largest_mean",
+      "anchor": "of them positive, with a mean .I of \\+([\\d.]+) \\(bootstrap",
+      "kind": "float",
+      "tol_abs": 0.0005
+    },
+    {
+      "id": "result.omit_largest_ci_lo",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Results, stratification",
+      "recompute": "omit_largest_ci_lo",
+      "anchor": "\\(bootstrap 95% CI (-[\\d.]+) to",
+      "kind": "float",
+      "tol_abs": 0.004
+    },
+    {
+      "id": "result.omit_largest_ci_hi",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Results, stratification",
+      "recompute": "omit_largest_ci_hi",
+      "anchor": "\\(bootstrap 95% CI -[\\d.]+ to \\+([\\d.]+)\\)",
+      "kind": "float",
+      "tol_abs": 0.004
+    },
+    {
+      "id": "result.omit_largest_p",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Results, stratification",
+      "recompute": "omit_largest_p",
+      "anchor": "and a signed-rank p of ([\\d.]+)\\.",
+      "kind": "float",
+      "tol_abs": 0.005
+    },
+    {
+      "id": "result.omit_largest_min_p",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Results, stratification",
+      "recompute": "omit_largest_min_p",
+      "anchor": "signed-rank test can return is ([\\d.]+), so the test cannot resolve",
+      "kind": "float",
+      "tol_abs": 0.0005
+    },
+    {
+      "id": "result.omit_gse250636_p",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Results, stratification",
+      "recompute": "omit_gse250636_p",
+      "anchor": "leaves the result significant \\(p = ([\\d.]+ . 10..),",
+      "kind": "sci",
+      "tol_rel": 0.06
+    },
+    {
+      "id": "result.omit_gse271422_p",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Results, stratification",
+      "recompute": "omit_gse271422_p",
+      "anchor": "leaves the result significant \\(p = [\\d.]+ . 10.., ([\\d.]+ . 10..) and",
+      "kind": "sci",
+      "tol_rel": 0.06
+    },
+    {
+      "id": "result.logo_worst_p",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Results, stratification",
+      "recompute": "logo_worst_p",
+      "anchor": "across all 19 runs, the weakest result is p = ([\\d.]+ . 10..)",
+      "kind": "sci",
+      "tol_rel": 0.06
+    },
+    {
+      "id": "result.naive_rejections",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Results, rejection rates",
+      "recompute": "naive_rejections",
+      "anchor": "naive testing calls (\\d+) of 86 section-tests significant",
+      "kind": "int"
+    },
+    {
+      "id": "result.torus_rejections",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Results, rejection rates",
+      "recompute": "torus_rejections",
+      "anchor": "against (\\d+) of 86 under the torus-shift null",
+      "kind": "int"
+    },
+    {
+      "id": "result.n_section_tests",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Results, rejection rates",
+      "recompute": "n_section_tests",
+      "anchor": "naive testing calls \\d+ of (\\d+) section-tests significant",
+      "kind": "int"
+    },
+    {
+      "id": "integrity.undefined_rho_has_no_p",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Methods, enumerated null",
+      "recompute": "undefined_rho_has_no_p",
+      "constant": 0,
+      "note": "An undefined observed statistic must yield a missing p. Checked against the shipped grid table, not against manuscript prose."
+    },
+    {
+      "id": "result.transfer_positive",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Results, transfer cohort",
+      "recompute": "transfer_positive",
+      "anchor": "The gap is positive in (\\d+) of the 4 patients",
+      "kind": "int"
+    },
+    {
+      "id": "result.transfer_mean",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Results, transfer cohort",
+      "recompute": "transfer_mean",
+      "anchor": "with a mean of \\+([\\d.]+) against \\+[\\d.]+ in the discovery cohort",
+      "kind": "float",
+      "tol_abs": 0.0005
+    },
+    {
+      "id": "result.transfer_discovery_comparator",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Results, transfer cohort",
+      "recompute": "primary_mean",
+      "anchor": "with a mean of \\+[\\d.]+ against \\+([\\d.]+) in the discovery cohort",
+      "kind": "float",
+      "tol_abs": 0.0005
+    },
+    {
+      "id": "result.reliability_comparator",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Results, reliability",
+      "recompute": "primary_mean",
+      "anchor": "roughly half the unadjusted\\s+contrast of \\+([\\d.]+)",
+      "kind": "float",
+      "tol_abs": 0.0005
+    },
+    {
+      "id": "attrib.vcan_new_endothelial",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Figure 8 legend",
+      "recompute": "vcan_new_endothelial",
+      "anchor": "endothelial detection is lower, at ([\\d.]+)% against",
+      "kind": "percent",
+      "tol_abs": 0.002
+    },
+    {
+      "id": "attrib.vcan_new_malignant",
+      "severity": "major",
+      "scope": "tables",
+      "section": "Figure 8 legend",
+      "recompute": "vcan_new_malignant",
+      "anchor": "endothelial detection is lower, at [\\d.]+% against ([\\d.]+)%",
+      "kind": "percent",
+      "tol_abs": 0.002
+    },
+    {
+      "id": "attrib.malignant_not_lowest_everywhere",
+      "severity": "critical",
+      "scope": "tables",
+      "section": "Figure 8 legend",
+      "recompute": "malignant_lowest_everywhere",
+      "constant": false,
+      "note": "The legend must not claim malignant is lowest for both genes in both references; it is not, for VCAN in the later reference."
+    },
+    {
+      "id": "figure.deck_images_distinct",
+      "severity": "critical",
+      "scope": "figures",
+      "recompute": "__figures__",
+      "note": "The eight deck files must be eight distinct images."
+    },
+    {
+      "id": "figure.caption_image_match",
+      "severity": "critical",
+      "scope": "figures",
+      "recompute": "__figures__",
+      "note": "Each page of the figures PDF must carry the legend for the figure drawn on it."
+    },
+    {
+      "id": "manual.stain_identity",
+      "severity": "major",
+      "scope": "manual",
+      "section": "Figure 2 legend",
+      "note": "Neither series records the stain. The caption says brightfield as deposited. Author confirmation required; not machine-checkable."
+    },
+    {
+      "id": "manual.site_coding_gse320041",
+      "severity": "critical",
+      "scope": "manual",
+      "section": "Methods, Data assembly; Results, stratification",
+      "note": "15 of the 21 non-CNS sections carry site evidence 'verify' and were coded non-CNS by default. The site contrast depends on this. Author must confirm from original records or the dependent interpretation must stay narrowed."
+    },
+    {
+      "id": "manual.single_section_rule",
+      "severity": "major",
+      "scope": "manual",
+      "section": "Results, stratification",
+      "note": "The historical one-section-per-patient selection rule is not recoverable from code or dated records. Several selection combinations reproduce the reported pair of numbers, so matching them does not recover the rule."
+    }
+  ]
+}

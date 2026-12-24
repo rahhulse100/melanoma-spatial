@@ -56,3 +56,27 @@ check as Visium HD square-bin arrays, so its bars summed to 31 where panel A
 of the same figure says 29. It is now drawn over the 29 analysed sections.
 
 Figures 1 and 4 are drawn with matplotlib, the rest with plotnine.
+
+## Figure file numbering (read before rerunning any script)
+
+The scripts are named for the figure numbers used **before** the tissue figure was
+inserted as Figure 2. The deck in `results/figs_final/` uses the **manuscript**
+numbers. The two disagree from Figure 6 on, and `build.py` refreshes `tex/FigureN.png`
+from `figs_final/FigureN.png` by filename, so running a script directly into
+`figs_final/` silently puts an image under the wrong legend.
+
+| Script | Its output | Deck / manuscript figure |
+| --- | --- | --- |
+| `figure5_and_6.py` | `Figure5.png` (robustness) | **Figure 6** |
+| `figure5_and_6.py` | `Figure6.png` (stratification) | superseded — do not use |
+| `figure6_and_7.py` | `Figure6.png` (stratification, corrected donors) | **Figure 7** |
+| `figure6_and_7.py` | `Figure7.png` (cellular attribution) | **Figure 8** |
+
+Render to a scratch directory and copy into `figs_final/` under the deck number:
+
+    python3 src/figures/figure6_and_7.py release/tables /tmp/stage
+    cp /tmp/stage/Figure6.png figs_final/Figure7.png
+    cp /tmp/stage/Figure7.png figs_final/Figure8.png
+
+After any figure rebuild, check each page of `melanoma-spatial-figures.pdf` against
+its legend; the eight deck files must be eight distinct images.

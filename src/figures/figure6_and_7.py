@@ -73,8 +73,13 @@ AB = {"GSM7983359": "LMD A", "GSM7983360": "LMD A", "GSM7983366": "LMD A",
       "GSM7983358": "LMD B", "GSM7983361": "LMD B", "GSM7983362": "LMD B",
       "GSM7983363": "LMD B", "GSM7983364": "LMD B", "GSM7983365": "LMD B"}
 
+# GSE316760 deposits mel2 and mel3 with no donor annotation and no publication;
+# they are counted as one patient throughout (see Methods), so they group as one
+# donor here and appear among the replicate donors in panel D.
+POOL = {"GSM9459774": "mel2/3", "GSM9459775": "mel2/3"}
+
 A = pd.read_csv(os.path.join(R, "asym", "asym_table.csv"))
-A["donor"] = A.patient_id.map(AB).fillna(A.patient_id)
+A["donor"] = A.patient_id.map({**AB, **POOL}).fillna(A.patient_id)
 A["Site"] = A.tissue_site.map({"CNS": "CNS", "nonCNS": "Non-CNS"})
 
 u = mannwhitneyu(A[A.Site == "Non-CNS"].z_difference, A[A.Site == "CNS"].z_difference)
@@ -123,26 +128,44 @@ f6C = (ggplot(A, aes("n_tumour_spots", "z_difference"))
        + labs(x="Tumor spots (n)", y="z difference",
               title="Against section size", tag="C") + base())
 
+# Four donors are confirmed repeats from series metadata. The GSE316760 pair is
+# pooled on an unresolved linkage, so it is drawn open and ordered last: agreement
+# between mel2 and mel3 is not evidence of within-person concordance.
+UNCERTAIN = "mel2/3"
 rep = A[A.donor.isin(A.donor[A.donor.duplicated()].unique())].copy()
-RORD = list(rep.groupby("donor").size().sort_values(ascending=False).index)
-RLAB = ["%s\n(%d)" % (d, (rep.donor == d).sum()) for d in RORD]
+rep["confirmed"] = rep.donor != UNCERTAIN
+_conf = [d for d in rep[rep.confirmed].groupby("donor").size()
+         .sort_values(ascending=False).index]
+RORD = _conf + ([UNCERTAIN] if (~rep.confirmed).any() else [])
+RLAB = ["%s\n(%d)%s" % (d, (rep.donor == d).sum(),
+                        "" if d != UNCERTAIN else "\nunresolved") for d in RORD]
 rep["x_rep"] = jitter(rep.donor, RORD, 0.14, 20260106)
 rmed = rep.groupby("donor", observed=True)["z_difference"].median().reset_index()
 rmed["x_rep"] = [RORD.index(v) + 1.0 for v in rmed.donor]
+rmed["confirmed"] = rmed.donor != UNCERTAIN
 f6D = (ggplot(rep, aes("x_rep", "z_difference"))
        + geom_hline(yintercept=0, color="black", size=0.5)
-       + geom_point(aes(fill="donor"), size=2.4, stroke=0.3, color="black")
-       + geom_crossbar(rmed, aes(x="x_rep", y="z_difference", ymin="z_difference",
-                                 ymax="z_difference"), width=0.5, color="black", size=0.6)
+       + geom_point(rep[rep.confirmed], aes(fill="donor"),
+                    size=2.4, stroke=0.3, color="black")
+       + geom_point(rep[~rep.confirmed], size=2.4, stroke=0.6,
+                    color="black", fill="white")
+       + geom_crossbar(rmed[rmed.confirmed],
+                       aes(x="x_rep", y="z_difference", ymin="z_difference",
+                           ymax="z_difference"), width=0.5, color="black", size=0.6)
+       + geom_crossbar(rmed[~rmed.confirmed],
+                       aes(x="x_rep", y="z_difference", ymin="z_difference",
+                           ymax="z_difference"), width=0.5, color="black", size=0.6,
+                       linetype="dashed")
        + scale_fill_hue(guide=None)
        + scale_x_continuous(breaks=list(range(1, len(RORD) + 1)), labels=RLAB,
                             limits=(0.5, len(RORD) + 0.5))
-       + labs(x="", y="z difference", title="Replicate sections", tag="D")
+       + labs(x="", y="z difference", title="Repeated sections", tag="D")
        + base() + theme(panel_grid_major_x=element_blank()))
 
 # Shows: Stratification of the organization asymmetry: four panels of z difference
 # (myeloid minus state) per section, by tissue site, study, section size and donor.
 # Non-CNS median 3.90 vs CNS 0.55 (Mann-Whitney p = 0.011); size Spearman 0.11, p = 0.55.
+# Panel D: four confirmed repeated donors filled, the unresolved GSE316760 pair open.
 # Methods:
 # 1. Per-section z difference read from the matched gene-set null table, 29 sections.
 # 2. GSE250636 donors corrected to the two patients GEO's design field states.
